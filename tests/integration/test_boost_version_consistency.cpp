@@ -131,11 +131,11 @@ TEST(BoostVersionConsistencyTest, SupportedBuildsInstallStaticSystemPackages) {
 #endif
 #ifdef __APPLE__
   const auto macos_script = read_project_file("scripts/macos_build.sh");
-  const auto macos_workflow = read_project_file(".github/workflows/ci-macos.yml");
+  const auto macos_dependencies = read_project_file("ci-hid/build.sh");
   EXPECT_NE(macos_script.find("\"boost\""), std::string::npos);
   EXPECT_EQ(macos_script.find("icu4c"), std::string::npos);
-  EXPECT_NE(macos_workflow.find("boost \\"), std::string::npos);
-  EXPECT_EQ(macos_workflow.find("icu4c"), std::string::npos);
+  EXPECT_NE(macos_dependencies.find("brew install boost "), std::string::npos);
+  EXPECT_EQ(macos_dependencies.find("icu4c"), std::string::npos);
 #endif
   EXPECT_NE(documentation.find("packaged static Boost libraries"), std::string::npos);
 }

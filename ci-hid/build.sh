@@ -21,11 +21,11 @@ cmake -G Ninja -B "$b" -S . -DCMAKE_BUILD_TYPE=Release \
 cmake --build "$b" --target sunshine test_sunshine --parallel 3
 (
   cd "$b/tests"
-  ./test_sunshine --gtest_filter='VTEncoder.DesktopVbr*:UpdateCheck.*:UpdateSettings.*:ConfigPersistenceTest.ReadsVideoToolboxRates:ConfigPersistenceTest.ReadsUpdateCheckSettings' --gtest_output=xml:hid-tests.xml
+  ./test_sunshine --gtest_filter='BoostVersionConsistencyTest.SupportedBuildsInstallStaticSystemPackages:VTEncoder.DesktopVbr*:UpdateCheck.*:UpdateSettings.*:ConfigPersistenceTest.ReadsVideoToolboxRates:ConfigPersistenceTest.ReadsUpdateCheckSettings' --gtest_output=xml:hid-tests.xml
   python3 - <<'PY'
 import xml.etree.ElementTree as ET
 cases = ET.parse('hid-tests.xml').findall('.//testcase')
-for name in ('DesktopVbrReferenceModes', 'DesktopVbrSwitchesAndLimits', 'ReadsVideoToolboxRates',
+for name in ('SupportedBuildsInstallStaticSystemPackages', 'DesktopVbrReferenceModes', 'DesktopVbrSwitchesAndLimits', 'ReadsVideoToolboxRates',
              'ReadsUpdateCheckSettings', 'RequiresOptInForThePackageCommand', 'RejectsInvalidVersionsAndResponses'):
     if not any(c.get('name') == name and c.get('result') == 'completed' for c in cases):
         raise SystemExit('Required regression test missing or skipped: ' + name)
