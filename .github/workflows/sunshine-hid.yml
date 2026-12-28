@@ -3,6 +3,14 @@ on:
   schedule:
     - cron: '23 20 * * *'  # 04:23 Asia/Shanghai
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Apple Silicon runner for this dry run
+        type: choice
+        options:
+          - macos-15
+          - macos-26
+        default: macos-15
 
 permissions:
   contents: read
@@ -47,7 +55,7 @@ jobs:
   mac:
     needs: sync
     if: needs.sync.outputs.build == 'true'
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 60
     permissions:
       contents: read

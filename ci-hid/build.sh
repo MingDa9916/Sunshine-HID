@@ -7,7 +7,14 @@ test "$(git rev-parse HEAD)" = "$COMMIT"
 export BRANCH=main HOMEBREW_NO_AUTO_UPDATE=1
 git submodule update --init --recursive third-party/lizardbyte-common
 brew install boost cmake ninja pkgconf miniupnpc openssl@4 opus
-export MACOSX_DEPLOYMENT_TARGET=26.0
+# Match upstream's minimum OS but always compile the macOS 26+ VBR code.
+if [[ "$(sw_vers -productVersion | cut -d. -f1)" == 15 ]]; then
+  export DEVELOPER_DIR=/Applications/Xcode_26.3.app/Contents/Developer
+  export MACOSX_DEPLOYMENT_TARGET=15.0
+else
+  export MACOSX_DEPLOYMENT_TARGET=26.0
+fi
+test "$(xcrun --sdk macosx --show-sdk-version | cut -d. -f1)" -ge 26
 xcodebuild -version
 node --version
 xcrun --sdk macosx --show-sdk-version
