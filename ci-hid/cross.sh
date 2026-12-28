@@ -27,5 +27,5 @@ cmake -G Ninja -B "$b" -S . -DCMAKE_BUILD_TYPE=Release \
   -DSUNSHINE_ENABLE_TRAY=OFF -DOPENSSL_USE_STATIC_LIBS=ON -DBOOST_USE_STATIC=ON \
   -DOPENSSL_ROOT_DIR="$prefix" -DOpus_ROOT_DIR="$prefix" \
   "-DCMAKE_CXX_FLAGS=$map" "-DCMAKE_C_FLAGS=$map"
-cmake --build "$b" --target sunshine --parallel 3
+cmake --build "$b" --target sunshine --parallel 2
 bash ci-hid/package.sh "$b/Sunshine.app"
