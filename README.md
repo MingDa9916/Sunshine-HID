@@ -6,7 +6,7 @@
 
 ## 安装与更新
 
-推荐 macOS 26 或更新版本。下载 arm64 ZIP，对照 SHA256SUMS 校验后解压，将 Sunshine HID.app 拖入「应用程序」。本构建为本地临时签名，未经 Apple 公证。首次运行或更换版本后，可能需要在系统设置中允许打开，并重新授予录屏和辅助功能权限。更换版本前请备份现有配置，并保留本机操作途径。不要同时运行两个 Sunshine 实例。
+v2026.1228.1 预编译包要求 Apple 芯片及 macOS 27.3 或更高版本。较早系统请按下文自行编译。下载 arm64 ZIP，对照 SHA256SUMS 校验后解压，将 Sunshine HID.app 拖入「应用程序」。本构建为本地临时签名，未经 Apple 公证。首次运行或更换版本后，可能需要在系统设置中允许打开，并重新授予录屏和辅助功能权限。更换版本前请备份现有配置，并保留本机操作途径。不要同时运行两个 Sunshine 实例。
 
 管理首页和后台默认从本仓库的 GitHub Releases 检查版本，无需登录。后台默认每 24 小时检查一次，周期设为 0 可停用定时检查。默认只提示更新，安装由用户决定。请使用正式标签 v年.月日.序号，确保版本递增。
 
@@ -37,4 +37,4 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DBUILD_DOCS=OFF -DBUILD
 cmake --build build --target sunshine
 ```
 
-发布前确认新版前端位于应用包的 Contents/Resources/assets/web。公开版应用标识为 io.github.MingDa9916.SunshineHID，名称为 Sunshine HID。修改 Info.plist 后重新签名并验证。可选键鼠服务源码和构建说明见 [extras/karabiner](extras/karabiner)。已部署特定签名白名单的设备需要单独更新许可。
+发布前确认新版前端位于应用包的 Contents/Resources/assets/web。公开版应用标识为 io.github.MingDa9916.SunshineHID，名称为 Sunshine HID。分发前移除前端构建统计文件 sunshine-esm-stats.json，使用 `strip -S -x` 清理本机构建路径。修改 Info.plist 后重新签名并验证。可选键鼠服务源码和构建说明见 [extras/karabiner](extras/karabiner)。已部署特定签名白名单的设备需要单独更新许可。
