@@ -38,3 +38,9 @@ cmake --build build --target sunshine
 ```
 
 发布前确认新版前端位于应用包的 Contents/Resources/assets/web。公开版应用标识为 io.github.MingDa9916.SunshineHID，名称为 Sunshine HID。分发前移除前端构建统计文件 sunshine-esm-stats.json，使用 `strip -S -x` 清理本机构建路径。修改 Info.plist 后重新签名并验证。可选键鼠服务源码和构建说明见 [extras/karabiner](extras/karabiner)。已部署特定签名白名单的设备需要单独更新许可。
+
+## 自动同步与发布
+
+[GitHub Actions](https://github.com/MingDa9916/Sunshine-HID/actions/workflows/sunshine-hid.yml) 每天北京时间 04:23 检查官方最新稳定版。只有官方提交是 `ci-hid/base.json` 所记基线的后继才自动升级。保留本仓库的工作流和说明，上游说明存为 README.upstream.md。遇到历史分叉、冲突、定制改动丢失或测试失败时停止。检查 Actions 的失败通知和日志后再处理。公开仓库长期不活跃时请检查定时任务是否被 GitHub 暂停。
+
+手动「Run workflow」只做验证，测试产物保留 14 天。没有可合并的新稳定版时，用当前主分支测试。定时任务会在新版本通过 macOS 编译、回归测试、中文界面测试、签名和校验后更新 main，发布独立版本号的 ZIP 与 SHA256SUMS。编译任务没有仓库写权限。Mac 仍需手动安装和复核权限，公开包和已有本地定制安装可能使用不同的应用标识。

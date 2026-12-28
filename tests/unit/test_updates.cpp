@@ -491,7 +491,7 @@ TEST(UpdateCheck, CancelsManualAndScheduledWaits) {
 }
 
 /**
- * @brief A headless server should not contact GitHub without a configured destination and interval.
+ * @brief A zero interval disables polling. macOS also supports a log-only update destination.
  */
 TEST(UpdateCheck, StartsOnlyWithAnActiveDestination) {
   const auto restore = util::fail_guard([original = config::sunshine.updates]() {
@@ -500,13 +500,19 @@ TEST(UpdateCheck, StartsOnlyWithAnActiveDestination) {
   config::sunshine.updates = {};
   config::sunshine.updates.source = config::sunshine.updates.source == "github" ? "homebrew" : "github";
   config::sunshine.updates.command = "notify";
+  config::sunshine.updates.interval = 0;
   EXPECT_FALSE(updates::start(nullptr).joinable());
   EXPECT_TRUE(updates::start([](const updates::result_t &) {
               }).joinable());
   config::sunshine.updates.interval = 24;
-  EXPECT_FALSE(updates::start(nullptr).joinable());
+#ifdef __APPLE__
+  constexpr bool log_only = true;
+#else
+  constexpr bool log_only = false;
+#endif
+  EXPECT_EQ(updates::start(nullptr).joinable(), log_only);
   config::sunshine.updates.command_enabled = true;
   EXPECT_TRUE(updates::start(nullptr).joinable());
   config::sunshine.updates.command.clear();
-  EXPECT_FALSE(updates::start(nullptr).joinable());
+  EXPECT_EQ(updates::start(nullptr).joinable(), log_only);
 }
