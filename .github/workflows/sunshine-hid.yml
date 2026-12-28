@@ -5,11 +5,12 @@ on:
   workflow_dispatch:
     inputs:
       runner:
-        description: Apple Silicon runner for this dry run
+        description: macOS runner for this dry run (Intel cross-builds arm64)
         type: choice
         options:
           - macos-15
           - macos-26
+          - macos-26-intel
         default: macos-15
 
 permissions:

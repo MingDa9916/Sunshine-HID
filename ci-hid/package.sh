@@ -52,5 +52,15 @@ ditto -x -k "$pkg" "$tmp/verify"
 check="$tmp/verify/Sunshine HID.app"
 codesign --verify --strict "$check"
 mkdir -p "$tmp/home"
-HOME="$tmp/home" "$check/Contents/MacOS/Sunshine" "log_path=$tmp/version.log" --version >"$tmp/output" 2>&1
+binary="$check/Contents/MacOS/Sunshine"
+if [[ $(uname -m) == x86_64 ]]; then
+  test "$GITHUB_EVENT_NAME" = workflow_dispatch
+  # Check arm64 metadata statically and execute the matching native binary.
+  grep -aFq "$COMMIT" "$binary"
+  grep -aFq "${BUILD_VERSION#v}" "$binary"
+  binary=cmake-build-hid/Sunshine.app/Contents/MacOS/Sunshine
+  binary="$GITHUB_WORKSPACE/src-hid/$binary"
+  echo 'Intel dry run. Native tests executed on x86_64. arm64 verified statically.' >> "$GITHUB_STEP_SUMMARY"
+fi
+HOME="$tmp/home" "$binary" "log_path=$tmp/version.log" --version >"$tmp/output" 2>&1
 grep -F "Sunshine version: ${BUILD_VERSION#v} commit: $COMMIT" "$tmp/output"

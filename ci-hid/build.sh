@@ -1,8 +1,8 @@
 #!/bin/bash
-# Run only in a disposable Apple Silicon checkout. Never launch a live stream.
+# Run only in a disposable Mac checkout. Never launch a live stream.
 set -euo pipefail
 : "${BUILD_VERSION:?}" "${COMMIT:?}" "${RUNNER_TEMP:?}"
-test "$(uname -m)" = arm64
+[[ $(uname -m) == arm64 || ( $(uname -m) == x86_64 && $GITHUB_EVENT_NAME == workflow_dispatch ) ]]
 test "$(git rev-parse HEAD)" = "$COMMIT"
 export BRANCH=main HOMEBREW_NO_AUTO_UPDATE=1
 git submodule update --init --recursive third-party/lizardbyte-common
@@ -45,4 +45,8 @@ if [[ ! -x '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' ]]; th
   ci-hid/node_modules/.bin/playwright-core install chromium
 fi
 node ci-hid/check.cjs
-bash ci-hid/package.sh "$b/Sunshine.app"
+if [[ $(uname -m) == x86_64 ]]; then
+  bash ci-hid/cross.sh
+else
+  bash ci-hid/package.sh "$b/Sunshine.app"
+fi
